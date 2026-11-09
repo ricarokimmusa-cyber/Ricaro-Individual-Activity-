@@ -4,18 +4,29 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BoardingHouse;
+use App\Traits\ApiResponses;
 use Illuminate\Http\Request;
 
 class BoardingHouseController extends Controller
 {
+    use ApiResponses;
+
+    /**
+     * GET - Display all boarding houses.
+     */
     public function index()
     {
-        return response()->json([
-            'success' => true,
-            'data' => BoardingHouse::all()
-        ], 200);
+        $boardingHouses = BoardingHouse::all();
+
+        return $this->ok(
+            'Boarding houses retrieved successfully.',
+            $boardingHouses
+        );
     }
 
+    /**
+     * POST - Create a new boarding house.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -27,73 +38,80 @@ class BoardingHouseController extends Controller
 
         $boardingHouse = BoardingHouse::create($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Boarding house created successfully.',
-            'data' => $boardingHouse
-        ], 201);
+        return $this->success(
+            'Boarding house created successfully.',
+            $boardingHouse,
+            201
+        );
     }
 
+    /**
+     * GET - Display a specific boarding house.
+     */
     public function show(string $id)
     {
         $boardingHouse = BoardingHouse::find($id);
 
         if (!$boardingHouse) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Boarding house not found.'
-            ], 404);
+            return $this->error(
+                'Boarding house not found.',
+                404
+            );
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $boardingHouse
-        ], 200);
+        return $this->ok(
+            'Boarding house retrieved successfully.',
+            $boardingHouse
+        );
     }
 
+    /**
+     * PUT/PATCH - Update a boarding house.
+     */
     public function update(Request $request, string $id)
     {
         $boardingHouse = BoardingHouse::find($id);
 
         if (!$boardingHouse) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Boarding house not found.'
-            ], 404);
+            return $this->error(
+                'Boarding house not found.',
+                404
+            );
         }
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'address' => 'sometimes|required|string',
-            'contact_number' => 'nullable|string|max:20',
-            'description' => 'nullable|string',
+            'contact_number' => 'sometimes|nullable|string|max:20',
+            'description' => 'sometimes|nullable|string',
         ]);
 
         $boardingHouse->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Boarding house updated successfully.',
-            'data' => $boardingHouse
-        ], 200);
+        return $this->ok(
+            'Boarding house updated successfully.',
+            $boardingHouse->fresh()
+        );
     }
 
+    /**
+     * DELETE - Delete a boarding house.
+     */
     public function destroy(string $id)
     {
         $boardingHouse = BoardingHouse::find($id);
 
         if (!$boardingHouse) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Boarding house not found.'
-            ], 404);
+            return $this->error(
+                'Boarding house not found.',
+                404
+            );
         }
 
         $boardingHouse->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Boarding house deleted successfully.'
-        ], 200);
+        return $this->ok(
+            'Boarding house deleted successfully.'
+        );
     }
 }
