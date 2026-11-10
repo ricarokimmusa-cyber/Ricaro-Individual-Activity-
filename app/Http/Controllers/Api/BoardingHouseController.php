@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Models\BoardingHouse;
 use App\Traits\ApiResponses;
 use Illuminate\Http\Request;
 
-class BoardingHouseController extends Controller
+class BoardingHouseController extends APIController
 {
     use ApiResponses;
 
@@ -16,7 +15,13 @@ class BoardingHouseController extends Controller
      */
     public function index()
     {
-        $boardingHouses = BoardingHouse::all();
+        $query = BoardingHouse::query();
+
+        if ($this->shouldInclude('user')) {
+            $query->with('user');
+        }
+
+        $boardingHouses = $query->get();
 
         return $this->ok(
             'Boarding houses retrieved successfully.',
@@ -50,7 +55,13 @@ class BoardingHouseController extends Controller
      */
     public function show(string $id)
     {
-        $boardingHouse = BoardingHouse::find($id);
+        $query = BoardingHouse::query();
+
+        if ($this->shouldInclude('user')) {
+            $query->with('user');
+        }
+
+        $boardingHouse = $query->find($id);
 
         if (!$boardingHouse) {
             return $this->error(

@@ -6,8 +6,10 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponses
 {
-    protected function ok(string $message, mixed $data = null): JsonResponse
-    {
+    protected function ok(
+        string $message,
+        mixed $data = null
+    ): JsonResponse {
         return $this->success($message, $data, 200);
     }
 
@@ -31,5 +33,14 @@ trait ApiResponses
             'message' => $message,
             'status' => $statusCode,
         ], $statusCode);
+    }
+
+    /**
+     * Return a not authorized response.
+     */
+    protected function notAuthorized(
+        string $message = 'You are not authorized to perform this action.'
+    ): JsonResponse {
+        return $this->error($message, 403);
     }
 }
